@@ -2,7 +2,8 @@
 
 Octavim ist eine Erneuerung von [8VIM](https://github.com/8VIM/8VIM): eine Android-Tastatur (IME) mit
 radialer Gesteneingabe nach dem Vorbild von 8pen, erweitert um Vim-artige Editierfunktionen.
-Der Code ist noch weitgehend der von 8VIM (Paket `inc.flide.vi8`, Quellpaket `inc.flide.vim8`).
+App-Name „Octavim“, Paket-ID `io.github.n1c0_0c1n_txt.octavim`. Der Quellcode liegt noch im Paket `inc.flide.vim8`
+(Namespace), weitgehend unverändert aus 8VIM.
 
 ## Technik
 

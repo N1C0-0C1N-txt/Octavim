@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><!DOCTYPE resources [<!ENTITY appname "8Vim">]>
+<?xml version="1.0" encoding="utf-8"?><!DOCTYPE resources [<!ENTITY appname "Octavim">]>
 <resources>
     <string name="app__version__label">Version</string>
     <string name="enable_ime_dialog_title">Please Enable IME</string>
@@ -37,19 +37,13 @@
     <string name="main_keyboard_button_content_description">Open Main keypad</string>
     <string name="floating_keyboard_button_content_description">Floating</string>
     <string name="generic_back_button_content_description">Go Back</string>
-    <string name="settings__about__owner__label">Designed and Developed by flide</string>
+    <string name="settings__about__owner__label">Based on 8VIM, designed and developed by flide</string>
     <string name="connect_with_us_label">Connect with us</string>
     <string name="github_icon_content_description">Github Icon</string>
-    <string name="settings__about__github__label">Fork us on GitHub</string>
-    <string name="matrix_icon_content_description">Matrix Icon</string>
-    <string name="settings__about__matrix__label">Join us on Matrix</string>
-    <string name="play_store_icon_content_description">Google Play store icon</string>
-    <string name="settings__about__play_store__label">Rate us on the Play Store</string>
-    <string name="twitter_icon_content_description">"Twitter icon"</string>
-    <string name="settings__about__twitter__label">Follow us on Twitter</string>
-    <string name="choose_the_8vim">Choose 8Vim above.We will NEVER collect any personal data.</string>
+    <string name="settings__about__github__label">Octavim on GitHub</string>
+    <string name="choose_the_8vim">Choose Octavim above.We will NEVER collect any personal data.</string>
 
-    <string name="vim8__repository_url" translatable="false">https://github.com/8VIM/8VIM</string>
+    <string name="vim8__repository_url" translatable="false">https://github.com/N1C0-0C1N-txt/Octavim</string>
     <string name="general__no_browser_app_found_for_url">No browser app found for handling URL {url}</string>
     <!-- Setup UI strings -->
     <string name="setup__title" comment="Title of Setup">Welcome!</string>
@@ -201,7 +195,7 @@
     <string name="settings__backup_and_restore__restore__title">Restore data</string>
     <string name="settings__backup_and_restore__restore__summary">Restore preferences and customizations from a backup archive</string>
     <string name="settings__backup_and_restore__restore__failure">Failed to restore data: {error_message}</string>
-    <string name="settings__backup_and_restore__restore__different_version">This backup archive was generated with a more recent version of 8VIM</string>
+    <string name="settings__backup_and_restore__restore__different_version">This backup archive was generated with a more recent version of Octavim</string>
     <string name="settings__backup_and_restore__reset__title">Reset settings to default</string>
     <string name="settings__backup_and_restore_restore__success">Successfully restored backup!</string>
     <string name="dialog__confirm__title">Confirm</string>

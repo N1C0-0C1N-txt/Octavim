@@ -76,24 +76,6 @@ fun AboutScreen() = Screen {
         )
         HorizontalDivider()
         Preference(
-            iconId = R.drawable.matrix_vd_vector,
-            title = stringRes(R.string.settings__about__matrix__label),
-            onClick = { context.launchUrl(Urls.MATRIX) }
-        )
-        HorizontalDivider()
-        Preference(
-            iconId = R.drawable.twitter_vd_vector,
-            title = stringRes(R.string.settings__about__twitter__label),
-            onClick = { context.launchUrl(Urls.TWITTER) }
-        )
-        HorizontalDivider()
-        Preference(
-            iconId = R.drawable.playstore_vd_vector,
-            title = stringRes(R.string.settings__about__play_store__label),
-            onClick = { context.launchUrl(Urls.PLAY_STORE) }
-        )
-        HorizontalDivider()
-        Preference(
             iconId = R.drawable.ic_description,
             title = stringRes(R.string.about__third_party_licenses__title),
             summary = stringRes(R.string.about__third_party_licenses__summary),

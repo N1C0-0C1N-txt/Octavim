@@ -137,7 +137,7 @@ fun HomeScreen() = Screen {
         Preference(
             iconId = R.drawable.ic_help,
             title = stringRes(R.string.settings__help__feedback),
-            onClick = { context.launchUrl(Urls.MAIL_TO) },
+            onClick = { context.launchUrl(Urls.FEEDBACK) },
             trailing = {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,

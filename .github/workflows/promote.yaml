@@ -30,7 +30,7 @@ jobs:
           from-track: ${{inputs.from}}
           to-track: ${{inputs.to}}
           service-account-json-raw: ${{ secrets.SERVICE_ACCOUNT_JSON }}
-          package-name: inc.flide.vi8
+          package-name: io.github.n1c0_0c1n_txt.octavim
   tag:
     runs-on: ubuntu-latest
     outputs:

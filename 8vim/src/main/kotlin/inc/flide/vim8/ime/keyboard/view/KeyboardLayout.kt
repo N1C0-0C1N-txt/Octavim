@@ -1,6 +1,5 @@
 package inc.flide.vim8.ime.keyboard.view
 
-import android.content.Intent
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import inc.flide.vim8.R
-import inc.flide.vim8.app.MainActivity
 import inc.flide.vim8.appPreferenceModel
 import inc.flide.vim8.datastore.model.observeAsState
 import inc.flide.vim8.ime.clipboard.ClipboardLayout
@@ -22,8 +20,8 @@ import inc.flide.vim8.ime.keyboard.text.toKeyboardAction
 import inc.flide.vim8.ime.keyboard.xpad.XpadLayout
 import inc.flide.vim8.ime.layout.models.CustomKeycode
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
+import inc.flide.vim8.ime.ui.QuickSettings
 import inc.flide.vim8.keyboardManager
-import inc.flide.vim8.lib.android.launchActivity
 import inc.flide.vim8.lib.compose.ImageButton
 import inc.flide.vim8.lib.compose.stringRes
 
@@ -107,12 +105,8 @@ fun RowScope.Sidebar() {
 
         ImageButton(
             resourceId = R.drawable.key_icon_settings,
-            description = stringRes(R.string.open_emoticon_keyboard_button_content_description),
-            onClick = {
-                context.launchActivity(MainActivity::class) {
-                    it.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-            }
+            description = stringRes(R.string.open_keyboard_settings_button_content_description),
+            onClick = { QuickSettings.isOpen = true }
         )
 
         ImageButton(

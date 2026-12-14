@@ -31,13 +31,17 @@ import org.apache.commons.codec.digest.DigestUtils
 
 private val isoCodes = Locale.getISOLanguages().toSet()
 
+/** Language codes of the layouts bundled in res/raw, e.g. "de" or "en". */
+fun embeddedLayoutCodes(): List<String> = R.raw::class.java.fields
+    .map { it.name }
+    .filter { isoCodes.contains(it) }
+
 fun embeddedLayouts(
     layoutLoader: LayoutLoader,
     context: Context
-): List<Pair<EmbeddedLayout, String>> = (R.raw::class.java.fields)
-    .filter { isoCodes.contains(it.name) }
-    .flatMap { field ->
-        EmbeddedLayout(field.name)
+): List<Pair<EmbeddedLayout, String>> = embeddedLayoutCodes()
+    .flatMap { code ->
+        EmbeddedLayout(code)
             .let { layout ->
                 layout
                     .loadKeyboardData(layoutLoader, context)

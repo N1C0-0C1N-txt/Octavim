@@ -33,6 +33,14 @@
     <string name="ctrl_button_content_description">Ctrl button</string>
     <string name="open_selection_keypad_button_content_description">Open Selection Keypad</string>
     <string name="open_keyboard_settings_button_content_description">Open Keyboard Settings</string>
+    <string name="quick_settings__title">Quick settings</string>
+    <string name="quick_settings__all_settings">All settings</string>
+    <string name="quick_settings__close">Close</string>
+    <string name="quick_settings__layout">Keyboard language</string>
+    <string name="quick_settings__crash__copy">Copy last crash report</string>
+    <string name="quick_settings__crash__copy_summary">Paste it into a chat or a GitHub issue so the problem can be fixed</string>
+    <string name="quick_settings__crash__copied">Crash report copied</string>
+    <string name="quick_settings__crash__delete">Delete crash report</string>
     <string name="clipboard_button_content_description">Open Clipboard keypad</string>
     <string name="main_keyboard_button_content_description">Open Main keypad</string>
     <string name="floating_keyboard_button_content_description">Floating</string>

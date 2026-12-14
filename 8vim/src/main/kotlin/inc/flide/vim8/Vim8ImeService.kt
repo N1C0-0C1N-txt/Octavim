@@ -37,6 +37,8 @@ import inc.flide.vim8.ime.layout.safeLoadKeyboardData
 import inc.flide.vim8.ime.lifecycle.LifecycleInputMethodService
 import inc.flide.vim8.ime.ui.ImeLayout
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
+import inc.flide.vim8.ime.ui.QuickSettings
+import inc.flide.vim8.ime.ui.QuickSettingsLayout
 import inc.flide.vim8.lib.android.isFullScreen
 import inc.flide.vim8.lib.android.isTablet
 import inc.flide.vim8.lib.compose.ProvideLocalizedResources
@@ -159,6 +161,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
 
     override fun onFinishInput() {
         super.onFinishInput()
+        QuickSettings.isOpen = false
         suggestionsManager.clearSuggestions()
     }
 
@@ -209,6 +212,11 @@ class Vim8ImeService : LifecycleInputMethodService() {
     private fun ImeUi() {
         val state by keyboardManager.activeState.collectAsState()
         val wordPredictionEnabled by prefs.wordPrediction.enabled.observeAsState()
+
+        if (QuickSettings.isOpen) {
+            QuickSettingsLayout()
+            return
+        }
 
         if (wordPredictionEnabled && state.imeUiMode == ImeUiMode.TEXT) {
             SuggestionsBar()

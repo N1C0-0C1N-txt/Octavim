@@ -15,6 +15,7 @@ import inc.flide.vim8.ime.nlp.SuggestionsManager
 import inc.flide.vim8.ime.nlp.WordFrequencyRepository
 import inc.flide.vim8.ime.text.TextReplacementManager
 import inc.flide.vim8.ime.theme.ThemeManager
+import inc.flide.vim8.lib.android.CrashReporter
 import inc.flide.vim8.lib.android.tryOrNull
 import inc.flide.vim8.lib.backup.BackupManager
 import inc.flide.vim8.theme.ThemeMode
@@ -44,6 +45,7 @@ class VIM8Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashReporter.of(this).install()
         vim8ApplicationReference = WeakReference(this)
         prefs.initialize(this)
 

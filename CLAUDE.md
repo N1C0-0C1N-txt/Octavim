@@ -4,10 +4,6 @@ Octavim ist eine Erneuerung von [8VIM](https://github.com/8VIM/8VIM): eine Andro
 radialer Gesteneingabe nach dem Vorbild von 8pen, erweitert um Vim-artige Editierfunktionen.
 Der Code ist noch weitgehend der von 8VIM (Paket `inc.flide.vi8`, Quellpaket `inc.flide.vim8`).
 
-> `memory-bank/` und `implementation_plan.md` stammen aus Cline-Sitzungen im Upstream-Projekt und sind
-> **teilweise falsch** (beschreiben z. B. `MainInputMethodService`, `MainKeypadActionListener`, Koin und
-> View-basierte Tastaturen, die es nicht mehr gibt). Nicht als Quelle verwenden — im Zweifel den Code lesen.
-
 ## Technik
 
 - Kotlin, Gradle (Kotlin DSL), Version Catalog in `gradle/libs.versions.toml` (einzige Quelle für Versionen)

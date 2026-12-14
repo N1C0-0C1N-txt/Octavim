@@ -3,6 +3,7 @@ package inc.flide.vim8.lib.android
 import android.app.Activity
 import android.app.Application
 import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -41,7 +42,7 @@ class CrashActivity : Activity() {
         val copy = Button(this).apply {
             setText(R.string.crash__copy)
             setOnClickListener {
-                val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("Octavim crash report", report))
                 Toast.makeText(context, R.string.quick_settings__crash__copied, Toast.LENGTH_SHORT)
                     .show()

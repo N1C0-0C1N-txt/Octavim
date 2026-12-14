@@ -43,7 +43,7 @@ class CrashActivity : Activity() {
             setOnClickListener {
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("Octavim crash report", report))
-                Toast.makeText(context, R.string.quick_settings__crash_copied, Toast.LENGTH_SHORT)
+                Toast.makeText(context, R.string.quick_settings__crash__copied, Toast.LENGTH_SHORT)
                     .show()
             }
         }

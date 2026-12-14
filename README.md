@@ -1,29 +1,53 @@
 # Octavim
 
-a "newer" version of 8vim, a tool for typing on the phone, inspired by 8pen and vim.
+A gesture keyboard for Android, inspired by [8pen](https://www.youtube.com/watch?v=q3OuCR0EpGo) and Vim.
+Octavim is a renewed version of [8VIM](https://github.com/8VIM/8VIM).
 
-> Based on [8VIM/8VIM](https://github.com/8VIM/8VIM). The original README follows below.
+## How it works
 
----
+The keyboard is a circle in the middle with four areas around it: top, bottom, left and right.
+You type a letter by drawing one stroke: start in the circle, move out into an area, go around the
+circle into the neighbouring areas and come back to the middle. Which letter you get depends on
+where you leave the circle and how far you go around it.
 
-# 8Vim
+Tapping an area works like a key:
 
-[![Project Dashboard](https://sourcespy.com/shield.svg)](https://sourcespy.com/github/flide8vim/)
+| Area   | Tap                    |
+| ------ | ---------------------- |
+| Right  | Backspace              |
+| Bottom | Enter                  |
+| Top    | Shift / Caps Lock      |
+| Left   | Number pad             |
 
-The application was started essentially as a clone of 8pen, which for some reason they have stopped distributing. (I can no longer install it, even though I paid for it!)
+## What's new compared to 8VIM
 
-To exactly understand this keyboard, please watch the [video](https://www.youtube.com/watch?v=q3OuCR0EpGo)
+- **Quick settings inside the keyboard**: the gear in the sidebar opens a small menu right in
+  the keyboard. Pick the keyboard language there without leaving the app you're typing in.
+- **Gesture guide**: the quick settings list all gestures of the selected layout, e.g. umlauts
+  and other extra characters, shortcuts like paste or cursor movement, and the built-in emojis.
+- **Crash reports**: if the app crashes, the quick settings offer to copy the crash report so it
+  can be shared in an issue.
+- **Works with Android 15+**: the keyboard no longer overlaps the system navigation bar.
+- Own app ID (`io.github.n1c0_0c1n_txt.octavim`), so it can be installed next to 8VIM.
 
-|                                                                                    Stable [![Stable](https://img.shields.io/github/v/release/8VIM/8VIM)](https://github.com/8VIM/8VIM/releases/latest) ![F-Droid](https://img.shields.io/f-droid/v/inc.flide.vi8)                                                                                     |  Beta [![Beta](https://img.shields.io/github/v/release/8VIM/8VIM?include_prereleases)](https://github.com/8VIM/8VIM/releases) ![F-Droid](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2F8VIM%2Ffdroid%2Fmain%2Fbadges.yaml&query=%24%5B'8vim_rc'%5D&label=Private%20F-droid%20RC&color=orange)  | Debug ![F-Droid](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2F8VIM%2Ffdroid%2Fmain%2Fbadges.yaml&query=%24%5B'8vim_debug'%5D&label=Private%20F-droid%20Debug&color=orange) |
-| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-| [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80" />](https://f-droid.org/packages/inc.flide.vi8/) [<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="80" />](https://play.google.com/store/apps/details?id=inc.flide.vi8) | [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80" />](https://github.com/8vim/fdroid) [<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="80" />](https://play.google.com/store/apps/details?id=inc.flide.vi8) |                                       [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80" />](https://github.com/8vim/fdroid)                                        |
+## Installing
 
-**Manual**: Download and install the APK from the release page.
+There are no releases yet. Build a debug APK yourself (see below) and install it on your phone.
+Then enable Octavim as a keyboard; the app guides you through the setup.
 
-## Become a Beta Tester
+## Building
 
-To become a beta tester please click [here](https://play.google.com/apps/testing/inc.flide.vi8)
+Requirements: JDK 17 or newer and the Android SDK with platform 36.
 
-## Usability Guide
+```bash
+./gradlew :8vim:assembleDebug        # APK in 8vim/build/outputs/apk/debug/
+./gradlew :8vim:testDebugUnitTest    # unit tests
+./gradlew ktlintCheck                # code style
+```
 
-The full guide is available [here](https://8vim.github.io/docs/)
+## Credits and license
+
+Octavim is based on [8VIM](https://github.com/8VIM/8VIM) by flide and its contributors, which
+itself was started as a clone of the discontinued 8pen keyboard.
+
+Licensed under the [Apache License 2.0](LICENSE), like 8VIM.

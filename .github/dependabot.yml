@@ -1,29 +1,30 @@
 version: 2
 updates:
+  # Monthly and grouped: one pull request per group instead of one per library.
+  # Kotlin/KSP stay separate because they have broken release builds before (see CLAUDE.md, R8).
   - package-ecosystem: gradle
     directory: /
     schedule:
-      interval: weekly
-      timezone: Etc/UTC
-      time: "00:00"
-      day: sunday
-    labels: [ignore]
+      interval: monthly
     groups:
       kotlin:
         patterns:
           - "org.jetbrains.kotlin*"
           - "com.google.devtools.ksp*"
+      dependencies:
+        patterns:
+          - "*"
     commit-message:
-      include: scope
       prefix: chore
+      include: scope
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      timezone: Etc/UTC
-      time: "00:00"
-      day: sunday
-    labels: [ignore]
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"
     commit-message:
-      include: scope
       prefix: chore
+      include: scope

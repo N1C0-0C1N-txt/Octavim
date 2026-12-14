@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
       - name: "Get Previous tag"
         id: tag
-        uses: "WyriHaximus/github-action-get-previous-tag@v1"
+        uses: "WyriHaximus/github-action-get-previous-tag@v2"
   private_fdroid:
     needs: [tag]
     if: ${{ !cancelled() && inputs.to == 'beta' }}

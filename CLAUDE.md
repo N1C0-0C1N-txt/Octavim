@@ -53,6 +53,8 @@ zusammengeführt und als CBOR gecacht.
 ## Bauen und Testen
 
 Voraussetzung: JDK 17+ und ein Android-SDK mit Platform 36 (`local.properties` mit `sdk.dir=...`, ist gitignored).
+Die Locale muss UTF-8 sein (z. B. `export LC_ALL=C.UTF-8`), sonst scheitert das Schreiben der Testberichte an
+Testnamen mit Sonderzeichen.
 
 ```bash
 ./gradlew :8vim:assembleDebug          # Debug-APK

@@ -12,6 +12,7 @@ import inc.flide.vim8.datastore.CachedPreferenceModel
 import inc.flide.vim8.datastore.model.PreferenceData
 import inc.flide.vim8.datastore.model.PreferenceObserver
 import inc.flide.vim8.lib.android.isDarkTheme
+import inc.flide.vim8.theme.Palettes
 import inc.flide.vim8.theme.ThemeMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
@@ -145,7 +146,10 @@ class ThemeManagerSpec : FunSpec({
                 every { modePref.get() } returns mode
                 every { androidConfiguration.isDarkTheme() } returns darkMode
                 val manager = ThemeManager(context)
+                val palette = Palettes.of(mode)
                 val scheme = when {
+                    palette != null -> palette.colorScheme()
+
                     mode == ThemeMode.CUSTOM -> {
                         (if (darkMode)darkColorScheme else lightColorScheme)
                             .copy(

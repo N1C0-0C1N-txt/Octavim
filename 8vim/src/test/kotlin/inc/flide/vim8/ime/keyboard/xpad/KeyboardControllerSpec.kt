@@ -301,7 +301,8 @@ class KeyboardControllerSpec : FunSpec({
             val controller = KeyboardController(context).also { it.keyboard = xpadKeyboard }
 
             controller.onTouchEventInternal(event)
-            delay(500)
+            // Long press is detected after 500 ms; waiting exactly 500 ms made the test racy.
+            delay(700)
             controller.onTouchEventInternal(event)
             delay(200) // wait for interruptLongPress coroutine to complete
 

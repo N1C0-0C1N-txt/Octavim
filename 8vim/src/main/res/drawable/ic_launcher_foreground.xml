@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Octavim logo: the keyboard's center circle and the four sector separators. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,47 A7,7 0 1,1 54,61 A7,7 0 1,1 54,47 Z"
+        android:strokeColor="#11CD00"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.25" />
+    <path
+        android:pathData="M63.19,63.19 L75.92,75.92 M44.81,63.19 L32.08,75.92 M44.81,44.81 L32.08,32.08 M63.19,44.81 L75.92,32.08"
+        android:strokeColor="#11CD00"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.25" />
+    <path
+        android:pathData="M54,47 A7,7 0 1,1 54,61 A7,7 0 1,1 54,47 Z"
+        android:strokeColor="#0BCD00"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M63.19,63.19 L75.92,75.92 M44.81,63.19 L32.08,75.92 M44.81,44.81 L32.08,32.08 M63.19,44.81 L75.92,32.08"
+        android:strokeColor="#0BCD00"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+</vector>

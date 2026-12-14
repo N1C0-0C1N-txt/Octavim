@@ -7,12 +7,13 @@ Der Code ist noch weitgehend der von 8VIM (Paket `inc.flide.vi8`, Quellpaket `in
 ## Technik
 
 - Kotlin, Gradle (Kotlin DSL), Version Catalog in `gradle/libs.versions.toml` (einzige Quelle für Versionen)
-- Gradle 9.4.0, AGP 9.1.0, Kotlin 2.2.10, KSP 2.3.2, Java 17 als Ziel
+- Gradle 9.4.0, AGP 9.1.0, Kotlin 2.5.0, KSP 2.3.15, Java 17 als Ziel (aktuelle Werte immer im Version Catalog)
 - `compileSdk` 36, `targetSdk` 35, `minSdk` 24
 - UI komplett in **Jetpack Compose** – sowohl die App/Einstellungen als auch die Tastatur selbst
 - **Arrow** (`Either`, `Option`, Optics via KSP) für Fehlerbehandlung und Layout-Daten; `@optics` auf
   `KeyboardData` nicht entfernen
-- **Jackson** (YAML, CBOR) für Layouts; Jackson bleibt bei 2.18.x, solange `minSdk` < 26
+- **Jackson** (YAML, CBOR) für Layouts. Hinweis aus dem Upstream: Jackson ab 2.19 nutzt Java-11-APIs, die
+  unter `minSdk` 26 fehlen können – bei Updates auf einem Gerät mit Android < 8 testen
 - Keine DI-Bibliothek: App-weite Dienste sind `lazy`-Properties in `VIM8Application.kt`
   (`keyboardManager`, `clipboardManager`, `themeManager`, `suggestionsManager`, `textReplacementManager`, …)
 

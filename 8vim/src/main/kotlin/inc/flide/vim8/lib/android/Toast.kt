@@ -10,5 +10,6 @@ fun Context.showToast(@StringRes id: Int, vararg args: CurlyArg) {
 }
 
 fun Context.showToast(text: String) {
-    Toast.makeText(this, text, Toast.LENGTH_LONG).also { it.show() }
+    val toast = Toast.makeText(this, text, Toast.LENGTH_LONG)
+    toast.show()
 }

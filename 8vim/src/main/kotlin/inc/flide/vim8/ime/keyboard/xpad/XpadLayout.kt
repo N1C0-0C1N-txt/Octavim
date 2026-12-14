@@ -68,7 +68,7 @@ private val letterSelectedStroke = Stroke(3f)
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun XpadLayout() = with(LocalDensity.current) {
+fun XpadLayout(): Unit = with(LocalDensity.current) {
     val context = LocalContext.current
     val keyboardManager by context.keyboardManager()
     val prefs by appPreferenceModel()
@@ -225,7 +225,7 @@ private fun SectorImage(@DrawableRes res: Int, x: Dp, y: Dp, size: Dp) {
 }
 
 @Composable
-private fun KeyButton(key: Key) = with(LocalDensity.current) {
+private fun KeyButton(key: Key): Unit = with(LocalDensity.current) {
     val context = LocalContext.current
     val keyboardManager by context.keyboardManager()
     val activeState by keyboardManager.activeState.collectAsState()

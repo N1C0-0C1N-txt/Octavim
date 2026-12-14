@@ -121,7 +121,7 @@ fun KeyboardLayout(keyboard: Keyboard): Unit = with(LocalDensity.current) {
 }
 
 @Composable
-private fun KeyButton(key: Key) = with(LocalDensity.current) {
+private fun KeyButton(key: Key): Unit = with(LocalDensity.current) {
     val size = key.visibleBounds.size.toDpSize()
     Box(
         modifier = Modifier

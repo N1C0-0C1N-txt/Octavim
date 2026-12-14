@@ -35,7 +35,7 @@ kotest-assertions-android = "1.1.5"
 kotest = "5.9.1"
 kotest-arrow = "2.0.0"
 logback-classic = "1.5.32"
-mockk = "1.14.9"
+mockk = "1.14.13"
 
 [libraries]
 # Main

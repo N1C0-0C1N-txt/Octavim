@@ -16,7 +16,11 @@ class CrashReporter(
     fun install() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            runCatching { file.writeText(format(thread.name, throwable)) }
+            try {
+                file.writeText(format(thread.name, throwable))
+            } catch (_: Exception) {
+                // Never let the crash reporter itself hide the original crash.
+            }
             previous?.uncaughtException(thread, throwable)
         }
     }

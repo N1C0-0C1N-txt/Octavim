@@ -161,7 +161,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
 
     override fun onFinishInput() {
         super.onFinishInput()
-        QuickSettings.isOpen = false
+        QuickSettings.close()
         suggestionsManager.clearSuggestions()
     }
 

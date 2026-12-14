@@ -106,7 +106,7 @@ fun RowScope.Sidebar() {
         ImageButton(
             resourceId = R.drawable.key_icon_settings,
             description = stringRes(R.string.open_keyboard_settings_button_content_description),
-            onClick = { QuickSettings.isOpen = true }
+            onClick = { QuickSettings.open() }
         )
 
         ImageButton(

@@ -7,8 +7,9 @@
 -dontwarn org.joni.**
 -dontwarn com.fasterxml.jackson.databind.**
 
--keep,allowobfuscation,allowshrinking class arrow.core.Either
--keep,allowobfuscation,allowshrinking class arrow.core.Option
+# jackson-module-kotlin reads the Kotlin metadata of the layout classes via kotlin-reflect. R8 cannot rewrite
+# metadata of newer Kotlin versions, so the arrow types referenced there must keep their original names.
+-keepnames class arrow.core.**
 
 -keep class inc.flide.vim8.ime.layout.** { *; }
 

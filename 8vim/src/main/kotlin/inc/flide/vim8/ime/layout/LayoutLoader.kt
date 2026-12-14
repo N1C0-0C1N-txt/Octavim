@@ -110,12 +110,13 @@ class YamlLayoutLoader(
                         R.raw.special_core_gestures
                     ).bind()
                 }
-                    .onLeft {
-                        if (it is ExceptionWrapperError) {
-                            it.exception.printStackTrace()
-                        }
+                    .onRight { cache.add("common", it) }
+                    .getOrElse { error ->
+                        throw IllegalStateException(
+                            "Could not load the common gestures: ${error.message}",
+                            (error as? ExceptionWrapperError)?.exception
+                        )
                     }
-                    .getOrNull()?.also { cache.add("common", it) }
             }
         }
         return layoutIndependentKeyboardData!!

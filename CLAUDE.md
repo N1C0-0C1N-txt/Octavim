@@ -65,6 +65,11 @@ Nach einem Wechsel der Kotlin- oder Compose-Version und vor dem Weitergeben eine
 `./gradlew :8vim:clean :8vim:assembleDebug` neu bauen. Inkrementelle Builds können sonst Klassen aus
 verschiedenen Compiler-Versionen mischen (Absturz `NoSuchFieldError: $stable` zur Laufzeit).
 
+Release-Builds laufen durch R8. R8 kann Kotlin-Metadaten neuerer Kotlin-Versionen nicht umschreiben (Warnung
+„Metadata version … maximum supported …“); Klassen, die in Metadaten der Layout-Modelle vorkommen (z. B.
+`arrow.core.Option`), müssen daher in `8vim/proguard-rules.pro` ihre Namen behalten, sonst stürzt die Tastatur
+beim Laden der Layouts ab. Release-APK nach Abhängigkeits-Updates immer auf dem Gerät testen.
+
 Build-Varianten: `debug` (Suffix `.debug`), `rc` (`.rc`), `release`. Release-Signatur über die
 Umgebungsvariablen `VIM8_BUILD_KEYSTORE_FILE`, `VIM8_BUILD_KEYSTORE_PASSWORD`, `VIM8_BUILD_KEY_ALIAS`,
 `VIM8_BUILD_KEY_PASSWORD`.

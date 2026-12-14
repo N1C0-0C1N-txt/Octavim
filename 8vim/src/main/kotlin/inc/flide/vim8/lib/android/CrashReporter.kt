@@ -13,12 +13,16 @@ class CrashReporter(
     private val file: File,
     private val header: () -> String = ::deviceHeader
 ) {
-    fun install() {
+    /**
+     * @param onCrash called after the report was written, e.g. to show it to the user.
+     */
+    fun install(onCrash: () -> Unit = {}) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
                 file.writeText(format(thread.name, throwable))
-            } catch (_: Exception) {
+                onCrash()
+            } catch (_: Throwable) {
                 // Never let the crash reporter itself hide the original crash.
             }
             previous?.uncaughtException(thread, throwable)

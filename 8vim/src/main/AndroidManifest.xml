@@ -59,6 +59,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".lib.android.CrashActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/crash__title"
+            android:process=":crash"
+            android:theme="@style/AppTheme.NoActionBar" />
+
         <activity-alias
             android:name="inc.flide.vim8.SettingsLauncherAlias"
             android:exported="true"

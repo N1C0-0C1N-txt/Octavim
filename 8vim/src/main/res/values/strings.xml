@@ -246,4 +246,8 @@
     <string name="dialog__confirm__title">Confirm</string>
     <string name="resetting_settings__description">The settings will be reset to their default value. All custom layouts and clipboard history  will be lost.</string>
     <string name="settings__backup_and_restore__reset">Settings have been reset</string>
+    <string name="crash__title">Octavim crashed</string>
+    <string name="crash__summary">Please copy this report and send it to the developer.</string>
+    <string name="crash__copy">Copy report</string>
+    <string name="crash__close">Close</string>
 </resources>

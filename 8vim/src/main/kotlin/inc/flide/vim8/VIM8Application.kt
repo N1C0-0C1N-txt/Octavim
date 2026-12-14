@@ -15,6 +15,7 @@ import inc.flide.vim8.ime.nlp.SuggestionsManager
 import inc.flide.vim8.ime.nlp.WordFrequencyRepository
 import inc.flide.vim8.ime.text.TextReplacementManager
 import inc.flide.vim8.ime.theme.ThemeManager
+import inc.flide.vim8.lib.android.CrashActivity
 import inc.flide.vim8.lib.android.CrashReporter
 import inc.flide.vim8.lib.android.tryOrNull
 import inc.flide.vim8.lib.backup.BackupManager
@@ -31,9 +32,8 @@ class VIM8Application : Application() {
     private val prefs by appPreferenceModel()
     private val appScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    private val layoutParser = YamlParser()
     val cache = lazy { Cache(CborParser(), this) }
-    val layoutLoader = lazy { YamlLayoutLoader(layoutParser, cache.value, this) }
+    val layoutLoader = lazy { YamlLayoutLoader(YamlParser(), cache.value, this) }
     val clipboardManager = lazy { ClipboardManager(this) }
     val backupManager = lazy { BackupManager(this) }
     val themeManager = lazy { ThemeManager(this) }
@@ -45,7 +45,9 @@ class VIM8Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        CrashReporter.of(this).install()
+        // The crash screen runs in its own process and must not touch anything that might crash again.
+        if (CrashActivity.isCrashProcess()) return
+        CrashReporter.of(this).install { CrashActivity.start(this) }
         vim8ApplicationReference = WeakReference(this)
         prefs.initialize(this)
 

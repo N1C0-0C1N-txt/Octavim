@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -64,12 +69,13 @@ import inc.flide.vim8.lib.compose.stringRes
 import inc.flide.vim8.lib.compose.verticalScroll
 import inc.flide.vim8.theme.Palettes
 import inc.flide.vim8.theme.ThemeMode
+import inc.flide.vim8.theme.TrailColorMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
 
 /** Whether the keyboard currently shows the quick settings instead of the input layout. */
 object QuickSettings {
-    enum class Page { MAIN, LANGUAGE, THEMES, GESTURES }
+    enum class Page { MAIN, LANGUAGE, THEMES, TRAIL, GESTURES }
 
     var isOpen by mutableStateOf(false)
     var page by mutableStateOf(Page.MAIN)
@@ -114,6 +120,7 @@ fun QuickSettingsLayout() {
                         QuickSettings.Page.MAIN -> R.string.quick_settings__title
                         QuickSettings.Page.LANGUAGE -> R.string.quick_settings__layout
                         QuickSettings.Page.THEMES -> R.string.quick_settings__themes
+                        QuickSettings.Page.TRAIL -> R.string.quick_settings__trail
                         QuickSettings.Page.GESTURES -> R.string.quick_settings__gestures
                     }
                 ),
@@ -149,6 +156,7 @@ fun QuickSettingsLayout() {
                 QuickSettings.Page.MAIN -> MainPage()
                 QuickSettings.Page.LANGUAGE -> LanguagePage()
                 QuickSettings.Page.THEMES -> ThemesPage()
+                QuickSettings.Page.TRAIL -> TrailPage()
                 QuickSettings.Page.GESTURES -> GesturesPage()
             }
         }
@@ -161,6 +169,8 @@ private fun ColumnScope.MainPage() {
     val prefs by appPreferenceModel()
     val currentLayout by prefs.layout.current.observeAsState()
     val currentTheme by prefs.theme.mode.observeAsState()
+    val trailVisible by prefs.keyboard.trail.isVisible.observeAsState()
+    val trailMode by prefs.keyboard.trail.colorMode.observeAsState()
     val crashReporter = remember(context) { CrashReporter.of(context) }
     var crashReport by remember { mutableStateOf(crashReporter.lastCrash()) }
     val copiedMessage = stringRes(R.string.quick_settings__crash__copied)
@@ -193,6 +203,11 @@ private fun ColumnScope.MainPage() {
         title = stringRes(R.string.quick_settings__themes),
         summary = currentTheme.label,
         page = QuickSettings.Page.THEMES
+    )
+    NavigationItem(
+        title = stringRes(R.string.quick_settings__trail),
+        summary = if (trailVisible) trailMode.label else stringRes(R.string.quick_settings__off),
+        page = QuickSettings.Page.TRAIL
     )
     NavigationItem(
         title = stringRes(R.string.quick_settings__gestures),
@@ -269,17 +284,105 @@ private fun ColumnScope.ThemesPage() {
     }
 }
 
+/** Preset trail colors; the custom color can also be any color picked in the settings app. */
+private val trailColors = listOf(
+    0xFFF7768E, 0xFFFF9E64, 0xFFFABD2F, 0xFF9ECE6A, 0xFF8EC07C, 0xFF73DACA,
+    0xFF7DCFFF, 0xFF3D5AFE, 0xFF7AA2F7, 0xFFBB9AF7, 0xFFFF79C6, 0xFFECEFF4
+).map { Color(it) }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.TrailPage() {
+    val prefs by appPreferenceModel()
+    val isVisible by prefs.keyboard.trail.isVisible.observeAsState()
+    val mode by prefs.keyboard.trail.colorMode.observeAsState()
+    val customColor by prefs.keyboard.trail.color.observeAsState()
+
+    ListItem(
+        modifier = Modifier.clickable(role = Role.Switch) {
+            prefs.keyboard.trail.isVisible.set(!isVisible)
+        },
+        headlineContent = { Text(stringRes(R.string.quick_settings__trail__show)) },
+        trailingContent = { Switch(checked = isVisible, onCheckedChange = null) }
+    )
+    if (!isVisible) return
+    HorizontalDivider()
+    for (entry in TrailColorMode.entries) {
+        ListItem(
+            modifier = Modifier.clickable(role = Role.RadioButton) {
+                prefs.keyboard.trail.colorMode.set(entry)
+            },
+            leadingContent = { RadioButton(selected = mode == entry, onClick = null) },
+            headlineContent = { Text(entry.label) },
+            supportingContent = {
+                Text(
+                    stringRes(
+                        when (entry) {
+                            TrailColorMode.RANDOM -> R.string.quick_settings__trail__random_summary
+                            TrailColorMode.ACCENT -> R.string.quick_settings__trail__accent_summary
+                            TrailColorMode.CUSTOM -> R.string.quick_settings__trail__custom_summary
+                        }
+                    )
+                )
+            },
+            trailingContent = when (entry) {
+                TrailColorMode.ACCENT -> {
+                    { ColorDot(MaterialTheme.colorScheme.primary) }
+                }
+                TrailColorMode.CUSTOM -> {
+                    { ColorDot(Color(customColor)) }
+                }
+                TrailColorMode.RANDOM -> null
+            }
+        )
+    }
+    if (mode == TrailColorMode.CUSTOM) {
+        FlowRow(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            for (color in trailColors) {
+                val selected = color.toArgb() == customColor
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .border(
+                            width = if (selected) 3.dp else 1.dp,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.outline
+                            },
+                            shape = CircleShape
+                        )
+                        .clickable(role = Role.RadioButton) {
+                            prefs.keyboard.trail.color.set(color.toArgb())
+                        }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .size(18.dp)
+            .clip(CircleShape)
+            .background(color)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+    )
+}
+
 @Composable
 private fun ThemeSwatch(scheme: ColorScheme) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for (color in listOf(scheme.surface, scheme.onSurface, scheme.primary)) {
-            Box(
-                modifier = Modifier
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-            )
+            ColorDot(color)
         }
     }
 }

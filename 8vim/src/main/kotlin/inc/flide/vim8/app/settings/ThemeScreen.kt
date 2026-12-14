@@ -12,6 +12,7 @@ import inc.flide.vim8.lib.compose.Dialog
 import inc.flide.vim8.lib.compose.Screen
 import inc.flide.vim8.lib.compose.stringRes
 import inc.flide.vim8.theme.ThemeMode
+import inc.flide.vim8.theme.TrailColorMode
 
 private val modes = ThemeMode.entries.map { it.label }
 
@@ -23,7 +24,7 @@ fun ThemeScreen() = Screen {
     content {
         val colorMode by prefs.theme.mode.observeAsState()
         val trailIsVisible by prefs.keyboard.trail.isVisible.observeAsState()
-        val trailUseRandomColor by prefs.keyboard.trail.useRandomColor.observeAsState()
+        val trailColorMode by prefs.keyboard.trail.colorMode.observeAsState()
 
         PreferenceGroup {
             Dialog {
@@ -60,21 +61,22 @@ fun ThemeScreen() = Screen {
                     R.string.settings__theme__trail__is__visible__summary__on
                 )
             )
-            SwitchPreference(
-                prefs.keyboard.trail.useRandomColor,
-                title = stringRes(R.string.settings__theme__trail__use__random__color__title),
-                summaryOff = stringRes(
-                    R.string.settings__theme__trail__use__random__color__summary__off
-                ),
-                summaryOn = stringRes(
-                    R.string.settings__theme__trail__use__random__color__summary__on
-                ),
-                visibleIf = { trailIsVisible }
-            )
+            Dialog {
+                title = stringRes(R.string.settings__theme__trail__color_mode__title)
+                index = { trailColorMode.ordinal }
+                items = { TrailColorMode.entries.map { it.label } }
+                onConfirm { prefs.keyboard.trail.colorMode.set(TrailColorMode.entries[it]) }
+                Preference(
+                    title = stringRes(R.string.settings__theme__trail__color_mode__title),
+                    summary = trailColorMode.label,
+                    onClick = { show() },
+                    visibleIf = { trailIsVisible }
+                )
+            }
             ColorPreference(
                 prefs.keyboard.trail.color,
                 title = stringRes(R.string.settings__theme__trail__color__title),
-                visibleIf = { trailIsVisible && !trailUseRandomColor }
+                visibleIf = { trailIsVisible && trailColorMode == TrailColorMode.CUSTOM }
             )
         }
     }

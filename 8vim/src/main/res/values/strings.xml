@@ -43,6 +43,12 @@
     <string name="quick_settings__crash__delete">Delete crash report</string>
     <string name="quick_settings__back">Back</string>
     <string name="quick_settings__themes">Theme</string>
+    <string name="quick_settings__trail">Trail</string>
+    <string name="quick_settings__off">Off</string>
+    <string name="quick_settings__trail__show">Show trail</string>
+    <string name="quick_settings__trail__random_summary">A new color for every gesture</string>
+    <string name="quick_settings__trail__accent_summary">The accent color of the theme</string>
+    <string name="quick_settings__trail__custom_summary">Pick a color below</string>
     <string name="quick_settings__gestures">Gestures</string>
     <string name="quick_settings__gestures__summary">Umlauts, special characters and shortcuts</string>
     <string name="quick_settings__gestures__hint">Draw each gesture in one stroke. \"Center\" is the circle in the middle, \"top\", \"bottom\", \"left\" and \"right\" are the areas around it. \"Lift\" means taking your finger off.</string>
@@ -221,9 +227,7 @@
     <string name="settings__theme__trail__is__visible__title">Display touch trail</string>
     <string name="settings__theme__trail__is__visible__summary__on">Trail will be visible when typing</string>
     <string name="settings__theme__trail__is__visible__summary__off">No trail will be shown when typing</string>
-    <string name="settings__theme__trail__use__random__color__title">Select Touch Trail color at Random</string>
-    <string name="settings__theme__trail__use__random__color__summary__on">Touch Trail color is random</string>
-    <string name="settings__theme__trail__use__random__color__summary__off">Touch Trail color is selected by user</string>
+    <string name="settings__theme__trail__color_mode__title">Touch Trail color</string>
     <string name="settings__theme__trail__color__title">Touch trail color</string>
 
     <string name="settings__gesture__title" comment="Title of Gesture screen">Gesture</string>

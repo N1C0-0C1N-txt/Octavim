@@ -13,6 +13,7 @@ import inc.flide.vim8.appPreferenceModel
 import inc.flide.vim8.lib.android.isDarkTheme
 import inc.flide.vim8.theme.Palettes
 import inc.flide.vim8.theme.ThemeMode
+import inc.flide.vim8.theme.TrailColorMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
 import kotlin.random.Random
@@ -42,7 +43,7 @@ class ThemeManager(context: Context) {
         }
         customColors.background.observe { updateCurrentTheme() }
         customColors.foreground.observe { updateCurrentTheme() }
-        trailColor.useRandomColor.observe { updateCurrentTheme() }
+        trailColor.colorMode.observe { updateCurrentTheme() }
         trailColor.color.observe { updateCurrentTheme() }
     }
 
@@ -50,7 +51,10 @@ class ThemeManager(context: Context) {
         _currentTheme.postValue(themeInfo())
     }
 
-    private fun themeInfo(): ThemeInfo = ThemeInfo(colorScheme(), trailColor())
+    private fun themeInfo(): ThemeInfo {
+        val scheme = colorScheme()
+        return ThemeInfo(scheme, trailColor(scheme))
+    }
 
     private fun colorScheme(): ColorScheme {
         val mode = prefs.theme.mode.get()
@@ -70,11 +74,12 @@ class ThemeManager(context: Context) {
         }
     }
 
-    private fun trailColor(): TrailColor = if (prefs.keyboard.trail.useRandomColor.get()) {
-        randomTrailColor
-    } else {
-        FixedTrailColor(Color(prefs.keyboard.trail.color.get()))
-    }
+    private fun trailColor(scheme: ColorScheme): TrailColor =
+        when (prefs.keyboard.trail.colorMode.get()) {
+            TrailColorMode.RANDOM -> randomTrailColor
+            TrailColorMode.ACCENT -> FixedTrailColor(scheme.primary)
+            TrailColorMode.CUSTOM -> FixedTrailColor(Color(prefs.keyboard.trail.color.get()))
+        }
 
     data class ThemeInfo(val scheme: ColorScheme, val trailColor: TrailColor)
 

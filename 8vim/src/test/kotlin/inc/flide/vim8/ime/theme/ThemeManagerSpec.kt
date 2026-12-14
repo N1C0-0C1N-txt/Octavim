@@ -14,6 +14,7 @@ import inc.flide.vim8.datastore.model.PreferenceObserver
 import inc.flide.vim8.lib.android.isDarkTheme
 import inc.flide.vim8.theme.Palettes
 import inc.flide.vim8.theme.ThemeMode
+import inc.flide.vim8.theme.TrailColorMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
 import io.kotest.core.spec.style.FunSpec
@@ -39,12 +40,12 @@ class ThemeManagerSpec : FunSpec({
     lateinit var backgroundPref: PreferenceData<Int>
     lateinit var foregroundPref: PreferenceData<Int>
     lateinit var trailColorPref: PreferenceData<Int>
-    lateinit var useRandomColorPref: PreferenceData<Boolean>
+    lateinit var trailModePref: PreferenceData<TrailColorMode>
     lateinit var modePref: PreferenceData<ThemeMode>
     lateinit var backgroundObserver: PreferenceObserver<Int>
     lateinit var foregroundObserver: PreferenceObserver<Int>
     lateinit var trailColorObserver: PreferenceObserver<Int>
-    lateinit var useRandomColorObserver: PreferenceObserver<Boolean>
+    lateinit var trailModeObserver: PreferenceObserver<TrailColorMode>
     lateinit var modeObserver: PreferenceObserver<ThemeMode>
     lateinit var random: Random
 
@@ -83,7 +84,7 @@ class ThemeManagerSpec : FunSpec({
                         every { foreground } answers { foregroundPref }
                         every { trail } returns mockk {
                             every { color } answers { trailColorPref }
-                            every { useRandomColor } answers { useRandomColorPref }
+                            every { colorMode } answers { trailModePref }
                         }
                         every { background } answers { backgroundPref }
                     }
@@ -121,9 +122,9 @@ class ThemeManagerSpec : FunSpec({
             every { get() } returns Color.Blue.toArgb()
             every { observe(any()) } answers { trailColorObserver = firstArg() }
         }
-        useRandomColorPref = mockk(relaxed = true) {
-            every { get() } returns true
-            every { observe(any()) } answers { useRandomColorObserver = firstArg() }
+        trailModePref = mockk(relaxed = true) {
+            every { get() } returns TrailColorMode.RANDOM
+            every { observe(any()) } answers { trailModeObserver = firstArg() }
         }
         modePref = mockk(relaxed = true) {
             every { get() } returns ThemeMode.SYSTEM
@@ -170,20 +171,35 @@ class ThemeManagerSpec : FunSpec({
 
     context("Initialize trail color") {
         withData(
-            nameFn = { "Random color: $it" },
-            Exhaustive.boolean().values
-        ) { random ->
-            every { useRandomColorPref.get() } returns random
+            nameFn = { "Trail color mode: $it" },
+            TrailColorMode.entries
+        ) { mode ->
+            every { trailModePref.get() } returns mode
             val manager = ThemeManager(context)
-            if (random) {
-                manager.currentTheme.value
-                    ?.trailColor?.shouldBeTypeOf<ThemeManager.RandomTrailColor>()
-            } else {
-                manager.currentTheme.value
-                    ?.trailColor?.shouldBeTypeOf<ThemeManager.FixedTrailColor> {
+            val trailColor = manager.currentTheme.value?.trailColor
+            when (mode) {
+                TrailColorMode.RANDOM ->
+                    trailColor.shouldBeTypeOf<ThemeManager.RandomTrailColor>()
+
+                TrailColorMode.ACCENT ->
+                    trailColor.shouldBeTypeOf<ThemeManager.FixedTrailColor> {
+                        it.color() shouldBe lightColorScheme.primary
+                    }
+
+                TrailColorMode.CUSTOM ->
+                    trailColor.shouldBeTypeOf<ThemeManager.FixedTrailColor> {
                         it.color() shouldBe Color.Blue
                     }
             }
+        }
+
+        test("Accent follows the named theme") {
+            every { modePref.get() } returns ThemeMode.GRUVBOX
+            every { trailModePref.get() } returns TrailColorMode.ACCENT
+            ThemeManager(context).currentTheme.value?.trailColor
+                .shouldBeTypeOf<ThemeManager.FixedTrailColor> {
+                    it.color() shouldBe Palettes.gruvbox.primary
+                }
         }
     }
 
@@ -192,7 +208,7 @@ class ThemeManagerSpec : FunSpec({
         backgroundObserver.onChanged(1)
         foregroundObserver.onChanged(1)
         trailColorObserver.onChanged(1)
-        useRandomColorObserver.onChanged(true)
+        trailModeObserver.onChanged(TrailColorMode.ACCENT)
         modeObserver.onChanged(ThemeMode.SYSTEM)
         verify(exactly = 5) {
             anyConstructed<MutableLiveData<ThemeManager.ThemeInfo>>().postValue(

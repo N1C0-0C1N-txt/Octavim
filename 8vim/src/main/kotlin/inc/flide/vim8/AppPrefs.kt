@@ -19,12 +19,13 @@ import inc.flide.vim8.ime.ui.KeyboardLayoutMode
 import inc.flide.vim8.ime.ui.RectSerDe
 import inc.flide.vim8.theme.Palettes
 import inc.flide.vim8.theme.ThemeMode
+import inc.flide.vim8.theme.TrailColorMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
 
 fun appPreferenceModel() = Datastore.getOrCreatePreferenceModel(AppPrefs::class, ::AppPrefs)
 
-class AppPrefs : PreferenceModel(9) {
+class AppPrefs : PreferenceModel(10) {
     val layout = Layout()
     val theme = Theme()
     val clipboard = Clipboard()
@@ -222,9 +223,9 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_trail_is_visible",
                 default = true
             )
-            val useRandomColor = boolean(
-                key = "prefs_keyboard_trail_use_random_color",
-                default = true
+            val colorMode = enum(
+                key = "prefs_keyboard_trail_color_mode",
+                default = TrailColorMode.RANDOM
             )
             val color = int(
                 "prefs_keyboard_trail_color",
@@ -383,6 +384,17 @@ class AppPrefs : PreferenceModel(9) {
                         90
                     } else {
                         0
+                    }
+                )
+                else -> entry.keepAsIs()
+            }
+            9 -> when (entry.key) {
+                "prefs_keyboard_trail_use_random_color" -> entry.transform(
+                    key = "prefs_keyboard_trail_color_mode",
+                    rawValue = if ((entry.rawValue as Boolean?) == false) {
+                        TrailColorMode.CUSTOM.name
+                    } else {
+                        TrailColorMode.RANDOM.name
                     }
                 )
                 else -> entry.keepAsIs()

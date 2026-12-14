@@ -77,7 +77,8 @@ Umgebungsvariablen `VIM8_BUILD_KEYSTORE_FILE`, `VIM8_BUILD_KEYSTORE_PASSWORD`, `
 ## Release
 
 Workflows: `.github/workflows/ci.yaml` (Build, Tests, ktlint, Lint) und `release.yaml`. Release: Version in
-`8vim/version.properties` erhöhen, nach `main` bringen, dann Tag `v<MAJOR>.<MINOR>.<PATCH>` pushen. Der Workflow
+`8vim/version.properties` erhöhen, nach `main` bringen, dann im Actions-Tab „Release“ → „Run workflow“ auf `main`
+starten (legt den Tag `v<MAJOR>.<MINOR>.<PATCH>` selbst an) oder den Tag pushen. Der Workflow
 prüft Tag gegen Version, baut die signierte APK und legt ein GitHub-Release mit `octavim-<version>.apk` an
 (Installation/Updates über Obtainium). Der Signaturschlüssel liegt nur in den Repo-Secrets
 `OCTAVIM_KEYSTORE_BASE64`, `OCTAVIM_KEYSTORE_PASSWORD`, `OCTAVIM_KEY_ALIAS`, `OCTAVIM_KEY_PASSWORD` –

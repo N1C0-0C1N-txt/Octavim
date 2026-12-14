@@ -1,10 +1,12 @@
 name: Release
 
-# Push a tag like v0.1.0 (matching 8vim/version.properties) to publish a signed APK
-# as a GitHub release. Obtainium picks up the APK from there.
+# Publishes a signed APK as a GitHub release; Obtainium picks up the APK from there.
+# Either run it from the Actions tab ("Run workflow" on main), which creates the tag
+# v<version> from 8vim/version.properties, or push such a tag yourself.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -29,9 +31,13 @@ jobs:
           . 8vim/version.properties
           name="$MAJOR.$MINOR.$PATCH"
           if [ "$RC" -gt 0 ]; then name="$name-rc.$RC"; fi
-          if [ "${GITHUB_REF_NAME}" != "v$name" ]; then
+          if [ "$GITHUB_REF_TYPE" = "branch" ]; then
+            echo "tag=v$name" >> "$GITHUB_OUTPUT"
+          elif [ "${GITHUB_REF_NAME}" != "v$name" ]; then
             echo "::error::Tag ${GITHUB_REF_NAME} does not match version.properties (v$name)"
             exit 1
+          else
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
           if [ "$RC" -gt 0 ]; then echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT"; fi
@@ -69,5 +75,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "octavim-${{ steps.version.outputs.name }}.apk" \
-            --title "Octavim ${{ steps.version.outputs.name }}" --generate-notes ${{ steps.version.outputs.prerelease }}
+          gh release create "${{ steps.version.outputs.tag }}" "octavim-${{ steps.version.outputs.name }}.apk" \
+            --title "Octavim ${{ steps.version.outputs.name }}" --target "$GITHUB_SHA" \
+            --generate-notes ${{ steps.version.outputs.prerelease }}

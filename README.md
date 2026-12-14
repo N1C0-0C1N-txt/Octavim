@@ -32,8 +32,10 @@ Tapping an area works like a key:
 
 ## Installing
 
-There are no releases yet. Build a debug APK yourself (see below) and install it on your phone.
-Then enable Octavim as a keyboard; the app guides you through the setup.
+Signed APKs are published as [GitHub releases](https://github.com/N1C0-0C1N-txt/Octavim/releases).
+The easiest way to install and update is [Obtainium](https://obtainium.imranr.dev/): add the URL
+`https://github.com/N1C0-0C1N-txt/Octavim` as a new app. Then enable Octavim as a keyboard; the app guides
+you through the setup.
 
 ## Building
 

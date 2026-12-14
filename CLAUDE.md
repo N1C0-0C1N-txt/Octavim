@@ -69,6 +69,15 @@ Build-Varianten: `debug` (Suffix `.debug`), `rc` (`.rc`), `release`. Release-Sig
 Umgebungsvariablen `VIM8_BUILD_KEYSTORE_FILE`, `VIM8_BUILD_KEYSTORE_PASSWORD`, `VIM8_BUILD_KEY_ALIAS`,
 `VIM8_BUILD_KEY_PASSWORD`.
 
+## Release
+
+Workflows: `.github/workflows/ci.yaml` (Build, Tests, ktlint, Lint) und `release.yaml`. Release: Version in
+`8vim/version.properties` erhöhen, nach `main` bringen, dann Tag `v<MAJOR>.<MINOR>.<PATCH>` pushen. Der Workflow
+prüft Tag gegen Version, baut die signierte APK und legt ein GitHub-Release mit `octavim-<version>.apk` an
+(Installation/Updates über Obtainium). Der Signaturschlüssel liegt nur in den Repo-Secrets
+`OCTAVIM_KEYSTORE_BASE64`, `OCTAVIM_KEYSTORE_PASSWORD`, `OCTAVIM_KEY_ALIAS`, `OCTAVIM_KEY_PASSWORD` –
+niemals Keystore oder Passwörter committen. versionCode muss bei jedem Release steigen.
+
 ## Konventionen
 
 - Tests liegen in `8vim/src/test/kotlin/...` und heißen `*Spec.kt` (Kotest); neue Logik bekommt Tests

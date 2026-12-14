@@ -17,6 +17,7 @@ import inc.flide.vim8.ime.layout.EmbeddedLayout
 import inc.flide.vim8.ime.layout.LayoutSerDe
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
 import inc.flide.vim8.ime.ui.RectSerDe
+import inc.flide.vim8.theme.Palettes
 import inc.flide.vim8.theme.ThemeMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
@@ -108,7 +109,7 @@ class AppPrefs : PreferenceModel(9) {
             return when (mode) {
                 ThemeMode.LIGHT -> lightColorPalette(context)
                 ThemeMode.DARK -> darkColorPalette(context)
-                else -> when {
+                else -> Palettes.of(mode)?.colorScheme() ?: when {
                     isSystemInDarkTheme() -> darkColorPalette(context)
                     else -> lightColorPalette(context)
                 }

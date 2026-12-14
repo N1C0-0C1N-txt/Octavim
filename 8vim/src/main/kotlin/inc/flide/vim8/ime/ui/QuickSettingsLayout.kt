@@ -6,6 +6,19 @@ import android.content.Intent
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.draw.clip
+import inc.flide.vim8.theme.Palettes
+import inc.flide.vim8.theme.ThemeMode
+import inc.flide.vim8.theme.darkColorPalette
+import inc.flide.vim8.theme.lightColorPalette
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -56,7 +69,7 @@ import inc.flide.vim8.lib.compose.verticalScroll
 
 /** Whether the keyboard currently shows the quick settings instead of the input layout. */
 object QuickSettings {
-    enum class Page { MAIN, LANGUAGE, GESTURES }
+    enum class Page { MAIN, LANGUAGE, THEMES, GESTURES }
 
     var isOpen by mutableStateOf(false)
     var page by mutableStateOf(Page.MAIN)
@@ -100,6 +113,7 @@ fun QuickSettingsLayout() {
                     when (page) {
                         QuickSettings.Page.MAIN -> R.string.quick_settings__title
                         QuickSettings.Page.LANGUAGE -> R.string.quick_settings__layout
+                        QuickSettings.Page.THEMES -> R.string.quick_settings__themes
                         QuickSettings.Page.GESTURES -> R.string.quick_settings__gestures
                     }
                 ),
@@ -134,6 +148,7 @@ fun QuickSettingsLayout() {
             when (page) {
                 QuickSettings.Page.MAIN -> MainPage()
                 QuickSettings.Page.LANGUAGE -> LanguagePage()
+                QuickSettings.Page.THEMES -> ThemesPage()
                 QuickSettings.Page.GESTURES -> GesturesPage()
             }
         }
@@ -145,6 +160,7 @@ private fun ColumnScope.MainPage() {
     val context = LocalContext.current
     val prefs by appPreferenceModel()
     val currentLayout by prefs.layout.current.observeAsState()
+    val currentTheme by prefs.theme.mode.observeAsState()
     val crashReporter = remember(context) { CrashReporter.of(context) }
     var crashReport by remember { mutableStateOf(crashReporter.lastCrash()) }
     val copiedMessage = stringRes(R.string.quick_settings__crash__copied)
@@ -172,6 +188,11 @@ private fun ColumnScope.MainPage() {
         title = stringRes(R.string.quick_settings__layout),
         summary = currentLayout.defaultName(context),
         page = QuickSettings.Page.LANGUAGE
+    )
+    NavigationItem(
+        title = stringRes(R.string.quick_settings__themes),
+        summary = currentTheme.label,
+        page = QuickSettings.Page.THEMES
     )
     NavigationItem(
         title = stringRes(R.string.quick_settings__gestures),
@@ -215,6 +236,51 @@ private fun ColumnScope.LanguagePage() {
             },
             headlineContent = { Text(name) }
         )
+    }
+}
+
+/** Themes that can be picked directly; custom colors need the color pickers of the settings app. */
+private val quickThemes = ThemeMode.entries.filter { it != ThemeMode.CUSTOM }
+
+@Composable
+private fun ColumnScope.ThemesPage() {
+    val context = LocalContext.current
+    val prefs by appPreferenceModel()
+    val currentTheme by prefs.theme.mode.observeAsState()
+    val systemIsDark = isSystemInDarkTheme()
+
+    for (mode in quickThemes) {
+        val scheme = remember(mode, systemIsDark) {
+            Palettes.of(mode)?.colorScheme() ?: when (mode.isDark ?: systemIsDark) {
+                true -> darkColorPalette(context)
+                false -> lightColorPalette(context)
+            }
+        }
+        ListItem(
+            modifier = Modifier.clickable(role = Role.RadioButton) {
+                prefs.theme.mode.set(mode)
+            },
+            leadingContent = {
+                RadioButton(selected = currentTheme == mode, onClick = null)
+            },
+            headlineContent = { Text(mode.label) },
+            trailingContent = { ThemeSwatch(scheme) }
+        )
+    }
+}
+
+@Composable
+private fun ThemeSwatch(scheme: ColorScheme) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (color in listOf(scheme.surface, scheme.onSurface, scheme.primary)) {
+            Box(
+                modifier = Modifier
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(color)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            )
+        }
     }
 }
 

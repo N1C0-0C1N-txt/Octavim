@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData
 import inc.flide.vim8.AppPrefs
 import inc.flide.vim8.appPreferenceModel
 import inc.flide.vim8.lib.android.isDarkTheme
+import inc.flide.vim8.theme.Palettes
 import inc.flide.vim8.theme.ThemeMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
@@ -65,7 +66,7 @@ class ThemeManager(context: Context) {
             }
             ThemeMode.DARK -> darkColorScheme
             ThemeMode.LIGHT -> lightColorScheme
-            else -> systemColorScheme
+            else -> Palettes.of(mode)?.colorScheme() ?: systemColorScheme
         }
     }
 

@@ -19,7 +19,6 @@ import inc.flide.vim8.lib.android.CrashActivity
 import inc.flide.vim8.lib.android.CrashReporter
 import inc.flide.vim8.lib.android.tryOrNull
 import inc.flide.vim8.lib.backup.BackupManager
-import inc.flide.vim8.theme.ThemeMode
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,19 +50,13 @@ class VIM8Application : Application() {
         vim8ApplicationReference = WeakReference(this)
         prefs.initialize(this)
 
-        when (prefs.theme.mode.get()) {
-            ThemeMode.DARK -> AppCompatDelegate.setDefaultNightMode(
-                AppCompatDelegate.MODE_NIGHT_YES
-            )
-
-            ThemeMode.LIGHT -> AppCompatDelegate.setDefaultNightMode(
-                AppCompatDelegate.MODE_NIGHT_NO
-            )
-
-            else -> AppCompatDelegate.setDefaultNightMode(
-                AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            )
-        }
+        AppCompatDelegate.setDefaultNightMode(
+            when (prefs.theme.mode.get().isDark) {
+                true -> AppCompatDelegate.MODE_NIGHT_YES
+                false -> AppCompatDelegate.MODE_NIGHT_NO
+                null -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            }
+        )
 
         // Seed the word-frequency dictionary on first install (runs entirely on IO dispatcher).
         appScope.launch {

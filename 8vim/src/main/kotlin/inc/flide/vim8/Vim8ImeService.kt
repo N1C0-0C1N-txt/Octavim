@@ -7,6 +7,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -194,18 +197,30 @@ class Vim8ImeService : LifecycleInputMethodService() {
                         } else {
                             Modifier.navigationBarsPadding()
                         }
-                        Column(
-                            modifier = insetsModifier
-                                .height(keyboardHeight)
-                                .fillMaxWidth()
-                        ) {
-                            ImeUi()
+                        Column(modifier = insetsModifier.fillMaxWidth()) {
+                            if (!isFloating) {
+                                KeyboardTopEdge()
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .height(keyboardHeight)
+                                    .fillMaxWidth()
+                            ) {
+                                ImeUi()
+                            }
                         }
                         SystemUiIme()
                     }
                 }
             }
         }
+    }
+
+    /** A thin line plus some space, so the keyboard does not start abruptly below the app. */
+    @Composable
+    private fun KeyboardTopEdge() {
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(modifier = Modifier.height(6.dp))
     }
 
     @Composable

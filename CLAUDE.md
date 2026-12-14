@@ -61,6 +61,10 @@ Testnamen mit Sonderzeichen.
 ./gradlew :8vim:lintDebug              # Android Lint
 ```
 
+Nach einem Wechsel der Kotlin- oder Compose-Version und vor dem Weitergeben einer APK immer mit
+`./gradlew :8vim:clean :8vim:assembleDebug` neu bauen. Inkrementelle Builds können sonst Klassen aus
+verschiedenen Compiler-Versionen mischen (Absturz `NoSuchFieldError: $stable` zur Laufzeit).
+
 Build-Varianten: `debug` (Suffix `.debug`), `rc` (`.rc`), `release`. Release-Signatur über die
 Umgebungsvariablen `VIM8_BUILD_KEYSTORE_FILE`, `VIM8_BUILD_KEYSTORE_PASSWORD`, `VIM8_BUILD_KEY_ALIAS`,
 `VIM8_BUILD_KEY_PASSWORD`.

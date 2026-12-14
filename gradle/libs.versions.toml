@@ -2,7 +2,7 @@
 # Main
 androidx-activity = "1.12.4"
 android-gradle-plugin = "9.1.0"
-android-appcompat = "1.7.1"
+android-appcompat = "1.8.0"
 android-material = "1.14.0"
 androidx-compose = "1.10.4"
 androidx-compose-material-icons = "1.7.8"

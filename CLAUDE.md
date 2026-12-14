@@ -1,0 +1,74 @@
+# Octavim
+
+Octavim ist eine Erneuerung von [8VIM](https://github.com/8VIM/8VIM): eine Android-Tastatur (IME) mit
+radialer Gesteneingabe nach dem Vorbild von 8pen, erweitert um Vim-artige Editierfunktionen.
+Der Code ist noch weitgehend der von 8VIM (Paket `inc.flide.vi8`, Quellpaket `inc.flide.vim8`).
+
+> `memory-bank/` und `implementation_plan.md` stammen aus Cline-Sitzungen im Upstream-Projekt und sind
+> **teilweise falsch** (beschreiben z. B. `MainInputMethodService`, `MainKeypadActionListener`, Koin und
+> View-basierte Tastaturen, die es nicht mehr gibt). Nicht als Quelle verwenden — im Zweifel den Code lesen.
+
+## Technik
+
+- Kotlin, Gradle (Kotlin DSL), Version Catalog in `gradle/libs.versions.toml` (einzige Quelle für Versionen)
+- Gradle 9.4.0, AGP 9.1.0, Kotlin 2.2.10, KSP 2.3.2, Java 17 als Ziel
+- `compileSdk` 36, `targetSdk` 35, `minSdk` 24
+- UI komplett in **Jetpack Compose** – sowohl die App/Einstellungen als auch die Tastatur selbst
+- **Arrow** (`Either`, `Option`, Optics via KSP) für Fehlerbehandlung und Layout-Daten; `@optics` auf
+  `KeyboardData` nicht entfernen
+- **Jackson** (YAML, CBOR) für Layouts; Jackson bleibt bei 2.18.x, solange `minSdk` < 26
+- Keine DI-Bibliothek: App-weite Dienste sind `lazy`-Properties in `VIM8Application.kt`
+  (`keyboardManager`, `clipboardManager`, `themeManager`, `suggestionsManager`, `textReplacementManager`, …)
+
+## Code-Struktur (`8vim/src/main/kotlin/inc/flide/vim8/`)
+
+| Pfad | Inhalt |
+|------|--------|
+| `Vim8ImeService.kt` | Der `InputMethodService`; wählt je nach `ImeUiMode` das Compose-Layout |
+| `VIM8Application.kt` | Application-Klasse, lazy Singletons |
+| `AppPrefs.kt` | Alle Einstellungen (eigenes `PreferenceModel` in `datastore/`, mit Migrationen) |
+| `ime/keyboard/xpad/` | Das 8pen-Kreisfeld: `XpadLayout`, `KeyboardController`, Gestenerkennung (`gestures/GlideGesture.kt`) |
+| `ime/keyboard/view/` | Compose-Layouts: Haupttastatur, Zahlen, Auswahl, Symbole, Vorschlagsleiste |
+| `ime/keyboard/text/` | `KeyboardManager` (Texteingabe-Pipeline, ruft Textersetzung auf), Tastaturzustand |
+| `ime/layout/` | Laden der Layouts: YAML → `KeyboardData`, CBOR-Cache, Modelle (`FingerPosition`, `LayerLevel`, …) |
+| `ime/input/` | Shift-Zustand, Haptik/Ton, Event-Dispatch |
+| `ime/editor/` | `EditorInstance` (Zugriff auf das Eingabefeld) |
+| `ime/nlp/` | Wortvorschläge (`SuggestionsManager`, `WordFrequencyRepository/Database`) |
+| `ime/text/` | Automatische Textersetzung (`TextReplacementManager`) |
+| `ime/clipboard/`, `ime/theme/`, `ime/ui/` | Zwischenablage, Themes, Floating/Layout-Modi |
+| `app/` | Einstellungs-App (`MainActivity`, `Routes.kt`, `settings/`, `setup/`) |
+| `lib/` | Hilfsfunktionen (Android, Compose, Geometrie, Backup) |
+
+Ressourcen: Tastaturlayouts je Sprache als `8vim/src/main/res/raw/<sprache>.yaml`, gemeinsame Gesten in
+`d_pad_actions.yaml`, `sector_circle_buttons.yaml`, `special_core_gestures.yaml`.
+Schema für Layout-Dateien: `8vim/src/main/resources/schema.json`.
+
+## Funktionsprinzip
+
+Der Finger wandert vom Mittelkreis durch die Sektoren (TOP/LEFT/BOTTOM/RIGHT) und zurück; die Folge von
+`FingerPosition`en (MovementSequence) wird in `KeyboardData` auf eine `KeyboardAction` abgebildet.
+Es gibt die Ebenen FIRST–SIXTH plus HIDDEN. Layouts werden aus YAML gelesen, mit den gemeinsamen Gesten
+zusammengeführt und als CBOR gecacht.
+
+## Bauen und Testen
+
+Voraussetzung: JDK 17+ und ein Android-SDK mit Platform 36 (`local.properties` mit `sdk.dir=...`, ist gitignored).
+
+```bash
+./gradlew :8vim:assembleDebug          # Debug-APK
+./gradlew :8vim:testDebugUnitTest      # Unit-Tests (Kotest + JUnit 5 + MockK)
+./gradlew ktlintCheck                  # Formatprüfung (ktlintFormat zum Korrigieren)
+./gradlew :8vim:lintDebug              # Android Lint
+```
+
+Build-Varianten: `debug` (Suffix `.debug`), `rc` (`.rc`), `release`. Release-Signatur über die
+Umgebungsvariablen `VIM8_BUILD_KEYSTORE_FILE`, `VIM8_BUILD_KEYSTORE_PASSWORD`, `VIM8_BUILD_KEY_ALIAS`,
+`VIM8_BUILD_KEY_PASSWORD`.
+
+## Konventionen
+
+- Tests liegen in `8vim/src/test/kotlin/...` und heißen `*Spec.kt` (Kotest); neue Logik bekommt Tests
+- Einstellungsschlüssel nach dem Muster `prefs_<gruppe>_<untergruppe>_<name>`
+- Fehlerbehandlung mit Arrow `Either` statt Exceptions für Kontrollfluss
+- Formatierung per ktlint, `.editorconfig` beachten
+- Versionen nur in `gradle/libs.versions.toml` ändern

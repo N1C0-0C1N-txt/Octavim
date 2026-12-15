@@ -57,13 +57,14 @@
     <string name="quick_settings__gestures__symbols">Built-in symbols and emojis</string>
     <string name="quick_settings__gestures__space">Space</string>
     <string name="trainer__title">Trainer</string>
-    <string name="trainer__summary">Practice emojis, special characters and shortcuts</string>
+    <string name="trainer__summary">Practice emojis, special characters, shortcuts and words</string>
     <string name="trainer__intro">Pick what to practice. The keyboard then shows a gesture to draw, with its path on the circle. Nothing is typed into the app while practicing; close the trainer with ✕.</string>
     <string name="trainer__category__emojis">Emojis and symbols</string>
     <string name="trainer__category__characters">Special characters</string>
     <string name="trainer__category__shortcuts">Shortcuts</string>
-    <string name="trainer__category__letters">Letters</string>
+    <string name="trainer__category__words">Words</string>
     <string name="trainer__gesture_count">{count} gestures</string>
+    <string name="trainer__word_count">{count} common words, letter by letter</string>
     <string name="trainer__correct">✓ Correct! Streak: {streak}</string>
     <string name="trainer__wrong">✗ That was: {actual}</string>
     <string name="trainer__no_hint">Draw it from memory</string>

@@ -66,6 +66,7 @@ import inc.flide.vim8.ime.layout.toGestureSteps
 import inc.flide.vim8.ime.trainer.Trainer
 import inc.flide.vim8.ime.trainer.TrainerCategory
 import inc.flide.vim8.ime.trainer.trainerTasks
+import inc.flide.vim8.ime.trainer.trainerWords
 import inc.flide.vim8.lib.android.CrashReporter
 import inc.flide.vim8.lib.android.launchActivity
 import inc.flide.vim8.lib.compose.stringRes
@@ -400,8 +401,12 @@ private fun ThemeSwatch(scheme: ColorScheme) {
 @Composable
 private fun ColumnScope.TrainerPage() {
     val keyboardData = Vim8ImeService.keyboardData() ?: return
-    val counts = remember(keyboardData) {
-        TrainerCategory.entries.associateWith { keyboardData.trainerTasks(it).size }
+    val context = LocalContext.current
+    val prefs by appPreferenceModel()
+    val currentLayout by prefs.layout.current.observeAsState()
+    val words = remember(context, currentLayout) { trainerWords(context, currentLayout) }
+    val counts = remember(keyboardData, words) {
+        TrainerCategory.entries.associateWith { keyboardData.trainerTasks(it, words).size }
     }
 
     Text(
@@ -414,7 +419,7 @@ private fun ColumnScope.TrainerPage() {
         if (count == 0) continue
         ListItem(
             modifier = Modifier.clickable(role = Role.Button) {
-                if (Trainer.start(keyboardData, category)) QuickSettings.close()
+                if (Trainer.start(keyboardData, category, words)) QuickSettings.close()
             },
             headlineContent = {
                 Text(
@@ -423,13 +428,22 @@ private fun ColumnScope.TrainerPage() {
                             TrainerCategory.EMOJIS -> R.string.trainer__category__emojis
                             TrainerCategory.CHARACTERS -> R.string.trainer__category__characters
                             TrainerCategory.SHORTCUTS -> R.string.trainer__category__shortcuts
-                            TrainerCategory.LETTERS -> R.string.trainer__category__letters
+                            TrainerCategory.WORDS -> R.string.trainer__category__words
                         }
                     )
                 )
             },
             supportingContent = {
-                Text(stringRes(R.string.trainer__gesture_count, "count" to count))
+                Text(
+                    stringRes(
+                        if (category == TrainerCategory.WORDS) {
+                            R.string.trainer__word_count
+                        } else {
+                            R.string.trainer__gesture_count
+                        },
+                        "count" to count
+                    )
+                )
             },
             trailingContent = {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)

@@ -19,8 +19,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import inc.flide.vim8.R
 import inc.flide.vim8.ime.layout.GestureOutput
@@ -36,6 +42,7 @@ private val BAR_HEIGHT = 40.dp
 @Composable
 fun TrainerBar() {
     val task = Trainer.task ?: return
+    val step = Trainer.step ?: return
     val result = Trainer.lastResult
 
     Row(
@@ -46,14 +53,22 @@ fun TrainerBar() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = outputLabel(task.output),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(min = 32.dp, max = 140.dp)
-        )
+        if (task.isWord) {
+            Text(
+                text = wordLabel(task.label, Trainer.progress),
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1
+            )
+        } else {
+            Text(
+                text = outputLabel(step.output),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(min = 32.dp, max = 140.dp)
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             val (feedback, color) = when (result) {
                 is TrainerResult.Wrong -> stringRes(
@@ -66,8 +81,8 @@ fun TrainerBar() {
                     "streak" to Trainer.streak
                 ) to MaterialTheme.colorScheme.tertiary
 
-                null -> if (Trainer.showHint) {
-                    task.movementSequence.toGestureSteps()
+                TrainerResult.Progress, null -> if (Trainer.showHint) {
+                    step.movementSequence.toGestureSteps()
                         .map { stepLabel(it) }
                         .joinToString(" → ") to LocalContentColor.current
                 } else {
@@ -119,4 +134,24 @@ fun TrainerBar() {
 internal fun outputLabel(output: GestureOutput): String = when (output) {
     is GestureOutput.Key -> keyDescription(output)
     is GestureOutput.Text -> if (output.text == " ") textLabel(output) else output.text
+}
+
+/** The word with its done letters dimmed and the next letter highlighted. */
+@Composable
+private fun wordLabel(word: String, progress: Int): AnnotatedString {
+    val done = MaterialTheme.colorScheme.tertiary
+    val next = MaterialTheme.colorScheme.primary
+    return buildAnnotatedString {
+        withStyle(SpanStyle(color = done)) { append(word.take(progress)) }
+        if (progress < word.length) {
+            withStyle(
+                SpanStyle(
+                    color = next,
+                    fontWeight = FontWeight.Bold,
+                    textDecoration = TextDecoration.Underline
+                )
+            ) { append(word[progress]) }
+            append(word.drop(progress + 1))
+        }
+    }
 }

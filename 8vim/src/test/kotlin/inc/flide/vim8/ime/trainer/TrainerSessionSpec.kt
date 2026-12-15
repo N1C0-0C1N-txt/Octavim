@@ -66,19 +66,60 @@ private val keyboardData = KeyboardData(
 class TrainerSessionSpec : FunSpec({
     test("categories hold the matching gestures with their shortest movement") {
         keyboardData.trainerTasks(TrainerCategory.EMOJIS) shouldContainExactly listOf(
-            GestureEntry(GestureOutput.Text("😊", "😁"), smile),
-            GestureEntry(GestureOutput.Text("😉", ""), wink)
+            TrainerTask(GestureEntry(GestureOutput.Text("😊", "😁"), smile)),
+            TrainerTask(GestureEntry(GestureOutput.Text("😉", ""), wink))
         )
         keyboardData.trainerTasks(TrainerCategory.CHARACTERS) shouldContainExactly listOf(
-            GestureEntry(GestureOutput.Text("ä", "Ä"), umlaut)
+            TrainerTask(GestureEntry(GestureOutput.Text("ä", "Ä"), umlaut))
         )
-        keyboardData.trainerTasks(TrainerCategory.LETTERS).map { it.output } shouldContainExactly
-            listOf(GestureOutput.Text("a", "A"))
+    }
+
+    test("words are made of the letters and special characters of the layout") {
+        val tasks = keyboardData.trainerTasks(
+            TrainerCategory.WORDS,
+            listOf("aä", "Aa", "aa", "ab", "a", " ")
+        )
+
+        tasks.map { it.label } shouldContainExactly listOf("aä", "aa")
+        tasks.first().steps.map { it.movementSequence } shouldContainExactly
+            listOf(listOf(INSIDE_CIRCLE, RIGHT, INSIDE_CIRCLE), umlaut)
+        tasks.first().isWord shouldBe true
+    }
+
+    test("a word is done letter by letter") {
+        val session = TrainerSession(keyboardData.trainerTasks(TrainerCategory.WORDS, listOf("aä")))
+
+        session.submit(GestureOutput.Text("a", "")) shouldBe TrainerResult.Progress
+        session.progress shouldBe 1
+        session.step!!.output shouldBe GestureOutput.Text("ä", "Ä")
+        session.submit(GestureOutput.Text("a", "")).shouldBeInstanceOf<TrainerResult.Wrong>()
+        session.progress shouldBe 1
+        session.submit(GestureOutput.Text("ä", "")) shouldBe TrainerResult.Correct
+
+        session.correct shouldBe 1
+        session.wrong shouldBe 1
+        session.progress shouldBe 0
+    }
+
+    test("word lists ignore frequencies, comments and empty lines") {
+        parseWords(listOf("the,200", "", "# note", " haus ")) shouldContainExactly
+            listOf("the", "haus")
+    }
+
+    test("the German words can be typed with the German layout") {
+        val layout = File("src/main/res/raw/de.yaml").inputStream().use {
+            YamlParser().readKeyboardData(it).shouldBeRight()
+        }
+        val words = parseWords(File("src/main/assets/trainer_words/de.txt").readLines())
+
+        val tasks = layout.trainerTasks(TrainerCategory.WORDS, words)
+
+        tasks.map { it.label } shouldContainExactlyInAnyOrder words.distinct()
     }
 
     test("shortcuts leave out long presses and the Fn layer") {
         keyboardData.trainerTasks(TrainerCategory.SHORTCUTS) shouldContainExactly listOf(
-            GestureEntry(GestureOutput.Key(67), listOf(RIGHT, NO_TOUCH))
+            TrainerTask(GestureEntry(GestureOutput.Key(67), listOf(RIGHT, NO_TOUCH)))
         )
     }
 
@@ -90,14 +131,15 @@ class TrainerSessionSpec : FunSpec({
         val emojis = common.trainerTasks(TrainerCategory.EMOJIS)
 
         emojis.shouldNotBeEmpty()
-        emojis.map { (it.output as GestureOutput.Text).text } shouldContain "😊"
+        emojis.map { (it.steps.single().output as GestureOutput.Text).text } shouldContain "😊"
     }
 
     test("a correct gesture counts and moves on, shift does not matter") {
         val session = TrainerSession(keyboardData.trainerTasks(TrainerCategory.EMOJIS))
         val task = session.current!!
 
-        session.submit(GestureOutput.Text((task.output as GestureOutput.Text).text, "x")) shouldBe
+        val output = task.steps.single().output as GestureOutput.Text
+        session.submit(GestureOutput.Text(output.text, "x")) shouldBe
             TrainerResult.Correct
 
         session.correct shouldBe 1
@@ -120,15 +162,17 @@ class TrainerSessionSpec : FunSpec({
 
     test("a missed task comes back after a few others") {
         val tasks = (1..10).map {
-            GestureEntry(GestureOutput.Text("$it", ""), listOf(INSIDE_CIRCLE, NO_TOUCH))
+            TrainerTask(
+                GestureEntry(GestureOutput.Text("$it", ""), listOf(INSIDE_CIRCLE, NO_TOUCH))
+            )
         }
         val session = TrainerSession(tasks, Random(1))
         val missed = session.current!!
         session.submit(GestureOutput.Key(0))
-        session.submit(missed.output)
+        session.submit(missed.steps.single().output)
 
         val next = (1..TrainerSession.REPEAT_AFTER + 1).map {
-            session.current!!.also { session.submit(it.output) }
+            session.current!!.also { session.submit(it.steps.single().output) }
         }
 
         next shouldContain missed

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import inc.flide.vim8.ime.layout.GestureEntry
+import inc.flide.vim8.ime.layout.GestureOutput
 import inc.flide.vim8.ime.layout.models.KeyboardAction
 import inc.flide.vim8.ime.layout.models.KeyboardData
 
@@ -19,8 +20,12 @@ object Trainer {
         private set
     var showHint by mutableStateOf(true)
 
-    /** The task to do now; read together with [revision] so the UI follows every change. */
-    var task by mutableStateOf<GestureEntry?>(null)
+    /** The task to do now and its next gesture. */
+    var task by mutableStateOf<TrainerTask?>(null)
+        private set
+    var step by mutableStateOf<GestureEntry?>(null)
+        private set
+    var progress by mutableIntStateOf(0)
         private set
     var lastResult by mutableStateOf<TrainerResult?>(null)
         private set
@@ -31,14 +36,14 @@ object Trainer {
     var streak by mutableIntStateOf(0)
         private set
 
-    /** Counts every attempt, so the UI can restart its feedback animation. */
-    var revision by mutableIntStateOf(0)
-        private set
-
     private var session: TrainerSession? = null
 
-    fun start(keyboardData: KeyboardData, category: TrainerCategory): Boolean {
-        val tasks = keyboardData.trainerTasks(category)
+    fun start(
+        keyboardData: KeyboardData,
+        category: TrainerCategory,
+        words: List<String> = emptyList()
+    ): Boolean {
+        val tasks = keyboardData.trainerTasks(category, words)
         if (tasks.isEmpty()) return false
         this.category = category
         session = TrainerSession(tasks)
@@ -52,6 +57,7 @@ object Trainer {
         isActive = false
         session = null
         task = null
+        step = null
         lastResult = null
     }
 
@@ -59,7 +65,10 @@ object Trainer {
     fun onAction(action: KeyboardAction): Boolean {
         val session = session ?: return false
         if (!isActive) return false
-        lastResult = session.submit(action.toGestureOutput())
+        val output = action.toGestureOutput()
+        // Lifting the finger in the centre types a space; no task asks for one.
+        if (output is GestureOutput.Text && output.text.isBlank()) return true
+        lastResult = session.submit(output)
         update()
         return true
     }
@@ -74,9 +83,10 @@ object Trainer {
     private fun update() {
         val session = session ?: return
         task = session.current
+        step = session.step
+        progress = session.progress
         correct = session.correct
         wrong = session.wrong
         streak = session.streak
-        revision++
     }
 }

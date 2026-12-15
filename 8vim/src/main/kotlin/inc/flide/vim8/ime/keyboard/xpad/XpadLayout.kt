@@ -85,7 +85,7 @@ fun XpadLayout(): Unit = with(LocalDensity.current) {
     val controller = remember { KeyboardController(context) }.also { it.keyboard = keyboard }
     val fg = MaterialTheme.colorScheme.onSurface
     val hintColor = MaterialTheme.colorScheme.primary
-    val trainerTask = Trainer.task
+    val trainerStep = Trainer.step
     val iconSize = 25.sp.toDp()
     val iconHalf = iconSize / 2
 
@@ -131,7 +131,7 @@ fun XpadLayout(): Unit = with(LocalDensity.current) {
             }
             .drawWithContent {
                 controller.drawSectors(this, controller.hasVirtualCentre, fg)
-                val hintTask = trainerTask
+                val hintTask = trainerStep
                 if (Trainer.isActive && Trainer.showHint && hintTask != null) {
                     controller.drawHint(this, hintTask.movementSequence, hintColor)
                 }

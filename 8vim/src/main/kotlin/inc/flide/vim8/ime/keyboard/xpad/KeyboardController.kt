@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -26,6 +28,8 @@ import inc.flide.vim8.ime.layout.models.MovementSequence
 import inc.flide.vim8.ime.layout.models.MovementSequenceType
 import inc.flide.vim8.ime.theme.ThemeManager
 import inc.flide.vim8.ime.theme.blendARGB
+import inc.flide.vim8.ime.trainer.Trainer
+import inc.flide.vim8.ime.trainer.drawablePositions
 import inc.flide.vim8.keyboardManager
 import inc.flide.vim8.themeManager
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +42,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 private const val FULL_ROTATION_STEPS = 7
+private const val HINT_DISTANCE = 1.9f
+private const val HINT_REVISIT_STEP = 0.4f
 internal val ROTATION_MOVEMENT_SEQUENCES = setOf(
     listOf(
         FingerPosition.BOTTOM,
@@ -174,6 +180,52 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
     fun drawTrail(drawScope: DrawScope, trailPoints: List<GlideGesture.Point>) {
         for (point in trailPoints) {
             drawScope.drawCircle(keyboard.trailColor!!, point.radius, point.center)
+        }
+    }
+
+    /**
+     * Draws the path of a gesture onto the circle: a dot where it starts, a line through the
+     * sectors and an arrow where it ends (a ring when the finger is lifted there).
+     */
+    fun drawHint(drawScope: DrawScope, movementSequence: MovementSequence, color: Color) {
+        val positions = movementSequence.drawablePositions()
+        if (positions.isEmpty()) return
+        val circle = keyboard.circle
+        val visits = mutableMapOf<FingerPosition, Int>()
+        val points = positions.map { position ->
+            val visit = visits.merge(position, 1, Int::plus)!! - 1
+            val distance = circle.radius * (HINT_DISTANCE + HINT_REVISIT_STEP * visit)
+            when (position) {
+                FingerPosition.TOP -> circle.centre + Offset(0f, -distance)
+                FingerPosition.BOTTOM -> circle.centre + Offset(0f, distance)
+                FingerPosition.LEFT -> circle.centre + Offset(-distance, 0f)
+                FingerPosition.RIGHT -> circle.centre + Offset(distance, 0f)
+                else -> circle.centre
+            }
+        }
+        val stroke = circle.radius / 7f
+        val line = color.copy(alpha = 0.6f)
+        for ((from, to) in points.zipWithNext()) {
+            drawScope.drawLine(line, from, to, strokeWidth = stroke, cap = StrokeCap.Round)
+        }
+        drawScope.drawCircle(color, stroke * 1.6f, points.first())
+        val end = points.last()
+        if (movementSequence.last() == FingerPosition.NO_TOUCH) {
+            drawScope.drawCircle(color, stroke * 2f, end, style = Stroke(stroke / 2f))
+        }
+        if (points.size > 1) {
+            val from = points[points.size - 2]
+            val direction = (end - from) / (end - from).getDistance()
+            val normal = Offset(-direction.y, direction.x)
+            val size = stroke * 2.2f
+            val arrow = Path().apply {
+                moveTo(end.x, end.y)
+                val back = end - direction * size
+                lineTo((back + normal * size * 0.6f).x, (back + normal * size * 0.6f).y)
+                lineTo((back - normal * size * 0.6f).x, (back - normal * size * 0.6f).y)
+                close()
+            }
+            drawScope.drawPath(arrow, color)
         }
     }
 
@@ -331,11 +383,13 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
     private fun processKeyPress(movementSequence: MovementSequence) {
         processMovementSequence(movementSequence)
             .onSome {
-                inputEventDispatcher.sendDownUp(it)
+                if (!Trainer.onAction(it)) inputEventDispatcher.sendDownUp(it)
             }
     }
 
     private fun processLongPressStart(movementSequence: MovementSequence) {
+        // The trainer leaves out long presses; they must not reach the app while practicing.
+        if (Trainer.isActive) return
         processMovementSequence(movementSequence)
             .onSome {
                 inputEventDispatcher.sendDownUp(it, true)
@@ -343,6 +397,7 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
     }
 
     private fun processLongPressEnd(movementSequence: MovementSequence) {
+        if (Trainer.isActive) return
         processMovementSequence(movementSequence)
             .onSome {
                 inputEventDispatcher.sendDownUp(it)

@@ -63,6 +63,9 @@ import inc.flide.vim8.ime.layout.embeddedLayoutCodes
 import inc.flide.vim8.ime.layout.gestureGuide
 import inc.flide.vim8.ime.layout.models.CustomKeycode
 import inc.flide.vim8.ime.layout.toGestureSteps
+import inc.flide.vim8.ime.trainer.Trainer
+import inc.flide.vim8.ime.trainer.TrainerCategory
+import inc.flide.vim8.ime.trainer.trainerTasks
 import inc.flide.vim8.lib.android.CrashReporter
 import inc.flide.vim8.lib.android.launchActivity
 import inc.flide.vim8.lib.compose.stringRes
@@ -75,7 +78,7 @@ import inc.flide.vim8.theme.lightColorPalette
 
 /** Whether the keyboard currently shows the quick settings instead of the input layout. */
 object QuickSettings {
-    enum class Page { MAIN, LANGUAGE, THEMES, TRAIL, GESTURES }
+    enum class Page { MAIN, LANGUAGE, THEMES, TRAIL, GESTURES, TRAINER }
 
     var isOpen by mutableStateOf(false)
     var page by mutableStateOf(Page.MAIN)
@@ -122,6 +125,7 @@ fun QuickSettingsLayout() {
                         QuickSettings.Page.THEMES -> R.string.quick_settings__themes
                         QuickSettings.Page.TRAIL -> R.string.quick_settings__trail
                         QuickSettings.Page.GESTURES -> R.string.quick_settings__gestures
+                        QuickSettings.Page.TRAINER -> R.string.trainer__title
                     }
                 ),
                 style = MaterialTheme.typography.titleMedium,
@@ -158,6 +162,7 @@ fun QuickSettingsLayout() {
                 QuickSettings.Page.THEMES -> ThemesPage()
                 QuickSettings.Page.TRAIL -> TrailPage()
                 QuickSettings.Page.GESTURES -> GesturesPage()
+                QuickSettings.Page.TRAINER -> TrainerPage()
             }
         }
     }
@@ -213,6 +218,11 @@ private fun ColumnScope.MainPage() {
         title = stringRes(R.string.quick_settings__gestures),
         summary = stringRes(R.string.quick_settings__gestures__summary),
         page = QuickSettings.Page.GESTURES
+    )
+    NavigationItem(
+        title = stringRes(R.string.trainer__title),
+        summary = stringRes(R.string.trainer__summary),
+        page = QuickSettings.Page.TRAINER
     )
 }
 
@@ -388,6 +398,47 @@ private fun ThemeSwatch(scheme: ColorScheme) {
 }
 
 @Composable
+private fun ColumnScope.TrainerPage() {
+    val keyboardData = Vim8ImeService.keyboardData() ?: return
+    val counts = remember(keyboardData) {
+        TrainerCategory.entries.associateWith { keyboardData.trainerTasks(it).size }
+    }
+
+    Text(
+        text = stringRes(R.string.trainer__intro),
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+    for (category in TrainerCategory.entries) {
+        val count = counts[category] ?: 0
+        if (count == 0) continue
+        ListItem(
+            modifier = Modifier.clickable(role = Role.Button) {
+                if (Trainer.start(keyboardData, category)) QuickSettings.close()
+            },
+            headlineContent = {
+                Text(
+                    stringRes(
+                        when (category) {
+                            TrainerCategory.EMOJIS -> R.string.trainer__category__emojis
+                            TrainerCategory.CHARACTERS -> R.string.trainer__category__characters
+                            TrainerCategory.SHORTCUTS -> R.string.trainer__category__shortcuts
+                            TrainerCategory.LETTERS -> R.string.trainer__category__letters
+                        }
+                    )
+                )
+            },
+            supportingContent = {
+                Text(stringRes(R.string.trainer__gesture_count, "count" to count))
+            },
+            trailingContent = {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
+        )
+    }
+}
+
+@Composable
 private fun ColumnScope.GesturesPage() {
     val keyboardData = Vim8ImeService.keyboardData()
     val guide = remember(keyboardData) { keyboardData?.gestureGuide() } ?: return
@@ -436,7 +487,7 @@ private fun GestureSection(title: Int, entries: List<GestureEntry>) {
 }
 
 @Composable
-private fun textLabel(output: GestureOutput.Text): String = when {
+internal fun textLabel(output: GestureOutput.Text): String = when {
     output.text == " " -> stringRes(R.string.quick_settings__gestures__space)
     output.shiftedText.isNotBlank() && output.shiftedText != output.text ->
         "${output.text}  ${output.shiftedText}"
@@ -445,7 +496,7 @@ private fun textLabel(output: GestureOutput.Text): String = when {
 }
 
 @Composable
-private fun keyDescription(output: GestureOutput.Key): String {
+internal fun keyDescription(output: GestureOutput.Key): String {
     val custom = CustomKeycode.KEY_CODE_TO_STRING_CODE_MAP[output.keyCode]
     val resource = when (custom) {
         CustomKeycode.SHIFT_TOGGLE -> R.string.gesture_key__shift
@@ -483,7 +534,7 @@ private fun keyDescription(output: GestureOutput.Key): String {
 }
 
 @Composable
-private fun stepLabel(step: GestureStep): String = stringRes(
+internal fun stepLabel(step: GestureStep): String = stringRes(
     when (step) {
         GestureStep.CENTER -> R.string.gesture_step__center
         GestureStep.TOP -> R.string.gesture_step__top

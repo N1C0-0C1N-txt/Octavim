@@ -38,6 +38,8 @@ import inc.flide.vim8.ime.layout.loadKeyboardData
 import inc.flide.vim8.ime.layout.models.KeyboardData
 import inc.flide.vim8.ime.layout.safeLoadKeyboardData
 import inc.flide.vim8.ime.lifecycle.LifecycleInputMethodService
+import inc.flide.vim8.ime.trainer.Trainer
+import inc.flide.vim8.ime.trainer.TrainerBar
 import inc.flide.vim8.ime.ui.ImeLayout
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
 import inc.flide.vim8.ime.ui.QuickSettings
@@ -165,6 +167,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
     override fun onFinishInput() {
         super.onFinishInput()
         QuickSettings.close()
+        Trainer.stop()
         suggestionsManager.clearSuggestions()
     }
 
@@ -233,7 +236,9 @@ class Vim8ImeService : LifecycleInputMethodService() {
             return
         }
 
-        if (wordPredictionEnabled && state.imeUiMode == ImeUiMode.TEXT) {
+        if (Trainer.isActive && state.imeUiMode == ImeUiMode.TEXT) {
+            TrainerBar()
+        } else if (wordPredictionEnabled && state.imeUiMode == ImeUiMode.TEXT) {
             SuggestionsBar()
         }
 
